@@ -1,0 +1,87 @@
+version: 2
+
+models:
+  - name: dim_crime_type
+    description: "Dimension table with standardized crime type classifications."
+    columns:
+      - name: iucr_code
+        tests:
+          - unique
+          - not_null
+      - name: primary_description
+        tests:
+          - not_null
+
+  - name: dim_location
+    description: "Dimension table for unique crime locations."
+    columns:
+      - name: location_key
+        tests:
+          - unique
+          - not_null
+      - name: latitude
+        tests:
+          - not_null
+      - name: longitude
+        tests:
+          - not_null
+
+  - name: fact_crimes
+    description: "Fact table containing detailed crime records."
+    columns:
+      - name: crime_id
+        tests:
+          - unique
+          - not_null
+      - name: crime_date
+        tests:
+          - not_null
+      - name: location_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_location')
+              field: location_key
+      - name: iucr_code
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_crime_type')
+              field: iucr_code
+
+  - name: fact_arrests
+    description: "Fact table containing detailed arrest records."
+    columns:
+      - name: arrest_id
+        tests:
+          - unique
+          - not_null
+      - name: arrest_date
+        tests:
+          - not_null
+      - name: arrestee_race
+        tests:
+          - accepted_values:
+              values: ['AMER INDIAN / ALASKAN NATIVE', 'ASIAN / PACIFIC ISLANDER', 'BLACK', 'BLACK HISPANIC', 'WHITE', 'WHITE HISPANIC', 'UNKNOWN / REFUSED']
+      - name: primary_charge_code
+        tests:
+          - relationships:
+              to: ref('dim_crime_type')
+              field: iucr_code
+
+  - name: agg_daily_crimes
+    description: "Aggregated daily summary of crimes for dashboards."
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: ['crime_date', 'primary_type', 'district_id', 'community_area_id']
+      - dbt_utils.expression_is_true:
+          expression: "total_crimes >= crimes_with_arrest"
+    columns:
+      - name: crime_date
+        tests:
+          - not_null
+      - name: total_crimes
+        tests:
+          - not_null
+      - name: crimes_with_arrest
+      - name: domestic_crimes

@@ -1,0 +1,12 @@
+vsentishcheva:
+  outputs:
+    dev:
+      dbname: crimes
+      host: postgres_db_host
+      pass: "12345"
+      port: 5432
+      schema: public
+      threads: 1
+      type: postgres
+      user: user
+  target: dev

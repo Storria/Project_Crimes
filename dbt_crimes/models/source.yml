@@ -1,0 +1,13 @@
+version: 2
+sources:
+  - name: chicago_crimes_silver
+    description: "Silver layer tables from PostgreSQL for Chicago crime data."
+    database: crimes
+    schema: public
+    tables:
+      - name: silver_crimes
+        description: "Cleaned and standardized crime data."
+      - name: silver_arrests
+        description: "Cleaned and standardized arrests data."
+      - name: silver_ucr_codes
+        description: "Cleaned and standardized UCR crime code dim."
