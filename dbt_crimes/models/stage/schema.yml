@@ -1,0 +1,99 @@
+version: 2
+
+models:
+  - name: stg_crimes
+    description: "Stage layer for crime incidents (based on silver_crimes)."
+    columns:
+      - name: crime_id
+        tests:
+          - unique
+          - not_null
+
+      - name: case_number
+        tests:
+          - not_null
+
+      - name: crime_datetime
+        tests:
+          - not_null
+
+      - name: crime_date
+        tests:
+          - not_null
+
+      - name: iucr_code
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_ucr_codes')
+              field: iucr_code
+
+      - name: primary_type
+        tests:
+          - not_null
+
+      - name: is_arrest
+        tests:
+          - accepted_values:
+              values: ['TRUE', 'FALSE']
+
+      - name: is_domestic
+        tests:
+          - accepted_values:
+              values: ['TRUE', 'FALSE']
+
+      - name: index_code
+        tests:
+          - accepted_values:
+              values: ['I', 'N', 'Unclassified']
+
+      - name: latitude
+        tests:
+          - dbt_utils.expression_is_true:
+              expression: "BETWEEN 41.6 AND 42.1"
+
+      - name: longitude
+        tests:
+          - dbt_utils.expression_is_true:
+              expression: "BETWEEN -87.95 AND -87.5"
+
+  - name: stg_arrests
+    description: "Stage layer for arrests (based on silver_arrests)."
+    columns:
+      - name: arrest_id
+        tests:
+          - unique
+          - not_null
+
+      - name: arrest_date
+        tests:
+          - not_null
+
+      - name: case_number
+        tests:
+          - not_null
+
+      - name: iucr_code
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_ucr_codes')
+              field: iucr_code
+
+      - name: arrestee_race
+        tests:
+          - accepted_values:
+              values: ['AMER INDIAN / ALASKAN NATIVE', 'ASIAN / PACIFIC ISLANDER', 'BLACK', 'BLACK HISPANIC', 'WHITE', 'WHITE HISPANIC', 'UNKNOWN / REFUSED']
+
+
+  - name: stg_ucr_codes
+    description: "Stage layer for standardized UCR crime codes (based on silver_ucr_codes)."
+    columns:
+      - name: iucr_code
+        tests:
+          - unique
+          - not_null
+
+      - name: primary_description
+        tests:
+          - not_null
